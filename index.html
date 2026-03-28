@@ -55,21 +55,38 @@
   .overall-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 8px; }
   .overall-fill { height: 100%; background: var(--nop); border-radius: 99px; transition: width .5s; }
 
-  /* WEEK CARDS */
-  .week-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
-  .week-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; cursor: pointer; user-select: none; }
-  .week-hdr:hover { background: var(--bg); }
+  /* CRONOGRAMA VISUAL */
+  .cron-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .leg-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  .week-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .week-hdr { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; cursor: pointer; user-select: none; background: var(--bg); }
+  .week-hdr:hover { filter: brightness(.97); }
   .week-left { display: flex; align-items: center; gap: 10px; }
-  .week-num { font-size: 13px; font-weight: 600; }
+  .week-num { font-size: 13px; font-weight: 700; }
   .week-dates { font-size: 12px; color: var(--text2); }
   .week-badges { display: flex; gap: 5px; flex-wrap: wrap; }
-  .eval-badge { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--eval-bg); color: var(--eval); }
-  .week-body { display: none; border-top: 1px solid var(--border); }
+  .eval-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--eval-bg); color: var(--eval); border: 1px solid #f0c040; }
+  .week-body { display: none; }
   .week-body.open { display: block; }
-  .area-block { border-bottom: 1px solid var(--border); padding: 12px 16px; }
-  .area-block:last-child { border-bottom: none; }
-  .area-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; margin-bottom: 8px; }
-  .topic-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  /* AREA ROWS inside week */
+  .area-row { display: grid; grid-template-columns: 90px 1fr; border-top: 1px solid var(--border); min-height: 54px; }
+  .area-tag { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; letter-spacing: .06em; border-right: 1px solid var(--border); }
+  .area-tag.nop { background: var(--nop-bg); color: var(--nop); }
+  .area-tag.alg { background: var(--alg-bg); color: var(--alg); }
+  .area-tag.geo { background: var(--geo-bg); color: var(--geo); }
+  .area-topics { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+
+  /* TOPIC LINES */
+  .topic-line { display: flex; align-items: flex-start; gap: 8px; }
+  .hora-badge { font-size: 10px; font-weight: 600; color: var(--text3); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; white-space: nowrap; flex-shrink: 0; margin-top: 1px; }
+  .topic-text { font-size: 13px; line-height: 1.4; }
+  .topic-text.is-crp { color: var(--text3); font-style: italic; font-size: 12px; }
+  .topic-text.is-sim { color: #b45309; font-weight: 600; font-size: 12px; }
+  .topic-text.is-eval { color: var(--eval); font-weight: 700; font-size: 12px; }
+
   .chip { font-size: 12px; padding: 4px 11px; border-radius: 99px; border: 1px solid; }
   .chip-nop { background: var(--nop-bg); color: var(--nop); border-color: #b5d4f4; }
   .chip-alg { background: var(--alg-bg); color: var(--alg); border-color: #afa9ec; }
@@ -78,6 +95,11 @@
   .chip-est { background: var(--est-bg); color: var(--est); border-color: #f5c4b3; }
   .chip-crp { background: var(--bg); color: var(--text3); border-color: var(--border); font-style: italic; }
   .chip-sim { background: #fff8e1; color: #b45309; border-color: #fcd34d; font-weight: 600; }
+
+  @media (max-width:500px) {
+    .area-row { grid-template-columns: 54px 1fr; }
+    .area-tag { font-size: 10px; }
+  }
 
   /* TEMAS */
   .area-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
@@ -271,82 +293,254 @@
 
 <script>
 // ===================== DATA =====================
+// Each area row: array of {h: 'H1', t: 'topic text', type: 'topic|crp|sim|eval'}
 const weeks = [
-  { num:1, dates:'24/03–27/03', evals:['Prueba 1'], areas:{
-    NOP:[{t:'Conjuntos numéricos',c:'nop'},{t:'Operaciones básicas / Racionalización',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Resolución de ecuaciones de primer grado y sistemas',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Segmentos',c:'geo'},{t:'Ángulos / Ángulos entre paralelas',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:2, dates:'30/03–01/04', evals:[], areas:{
-    NOP:[{t:'Operaciones combinadas (problemas)',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Planteamiento y resolución de ecuaciones',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Triángulos – Teoremas fundamentales',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:3, dates:'06/04–10/04', evals:['Práctica 1'], areas:{
-    NOP:[{t:'Fracciones',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Teoría de exponentes',c:'alg'},{t:'Expresiones algebraicas y Polinomios',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 1',c:'sim'}],
-    GEO:[{t:'Líneas y puntos notables',c:'geo'},{t:'Mediana relativa a la hipotenusa',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:4, dates:'13/04–17/04', evals:[], areas:{
-    NOP:[{t:'Porcentaje',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Operaciones con polinomios',c:'alg'},{t:'Productos notables',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 1',c:'sim'}],
-    GEO:[{t:'Proporcionalidad / Teorema de Thales',c:'geo'},{t:'Semejanza de triángulos',c:'geo'},{t:'Congruencia',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:5, dates:'20/04–24/04', evals:[], areas:{
-    NOP:[{t:'Magnitudes y Unidades',c:'nop'},{t:'Notación Científica',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'División de polinomios',c:'alg'},{t:'Factorización',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Triángulos notables y Pitagóricos',c:'geo'},{t:'Relaciones métricas',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:6, dates:'27/04–30/04', evals:['Práctica 2'], areas:{
-    NOP:[{t:'Conjuntos',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Fracciones algebraicas',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 2',c:'sim'}],
-    GEO:[{t:'Áreas de triángulos',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:7, dates:'04/05–08/05', evals:[], areas:{
-    NOP:[{t:'Sucesiones y Progresiones',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Ecuaciones cuadráticas',c:'alg'},{t:'Ecuaciones reducibles',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'CRP – Repaso General',c:'crp'}],
-    GEO:[{t:'Cuadriláteros',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:8, dates:'11/05–15/05', evals:[], areas:{
-    NOP:[{t:'Sumatorias',c:'nop'},{t:'Sistema Decimal',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Operaciones con intervalos',c:'alg'},{t:'Inecuaciones lineales',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Polígonos',c:'geo'},{t:'Circunferencia',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:9, dates:'18/05–22/05', evals:['Práctica 3'], areas:{
-    NOP:[{t:'Divisibilidad',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Inecuaciones polinómicas y racionales',c:'alg'},{t:'Plano cartesiano',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 3',c:'sim'}],
-    GEO:[{t:'Sistemas de medida angular',c:'geo'},{t:'RT de ángulos agudos / notables / complementarios',c:'tri'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:10, dates:'25/05–29/05', evals:[], areas:{
-    NOP:[{t:'Números primos',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Funciones I: Definición, Dominio y Rango, Función por tramos',c:'alg'},{t:'Función lineal',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Resolución de triángulos rectángulos',c:'tri'},{t:'Aplicaciones de RT en triángulos rectángulos',c:'tri'},{t:'CRP TRI',c:'crp'}]
-  }},
-  { num:11, dates:'01/06–05/06', evals:[], areas:{
-    NOP:[{t:'MCM y MCD',c:'nop'},{t:'CRP NOP',c:'crp'}],
-    ALG:[{t:'Funciones II: Gráficas de funciones',c:'alg'},{t:'Función cuadrática',c:'alg'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Identidades trigonométricas',c:'tri'},{t:'Resolución de triángulos oblicuángulos',c:'tri'},{t:'CRP TRI',c:'crp'}]
-  }},
-  { num:12, dates:'08/06–12/06', evals:['Práctica 4'], areas:{
-    NOP:[{t:'Círculo Trigonométrico',c:'tri'},{t:'CRP TRI',c:'crp'}],
-    ALG:[{t:'Promedios',c:'est'},{t:'Logaritmos',c:'alg'},{t:'CRP EST',c:'crp'},{t:'Simulacro previo Práctica 4',c:'sim'}],
-    GEO:[{t:'Poliedros y prismas',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:13, dates:'15/06–19/06', evals:[], areas:{
-    NOP:[{t:'Reducción al primer cuadrante',c:'tri'},{t:'RT de ángulos compuestos',c:'tri'},{t:'CRP TRI',c:'crp'}],
-    ALG:[{t:'Ecuaciones logarítmicas',c:'alg'},{t:'Gráficos de líneas',c:'est'},{t:'CRP ALG',c:'crp'}],
-    GEO:[{t:'Pirámides',c:'geo'},{t:'Sólidos de revolución',c:'geo'},{t:'CRP GEO',c:'crp'}]
-  }},
-  { num:14, dates:'22/06–26/06', evals:[], areas:{
-    NOP:[{t:'Ecuaciones trigonométricas',c:'tri'},{t:'CRP TRI',c:'crp'}],
-    ALG:[{t:'Seminarios de repaso',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Examen 1',c:'sim'}],
-    GEO:[{t:'CRP GEO – Repaso General',c:'crp'}]
-  }},
-  { num:15, dates:'30/06–03/07', evals:['Examen 1'], areas:{
-    NOP:[{t:'Simulacros de Admisión / Resoluciones',c:'sim'}],
-    ALG:[{t:'CRP EST',c:'crp'}],
-    GEO:[{t:'CRP – Repaso General',c:'crp'}]
-  }},
+  { num:1, dates:'24/03 – 27/03', evals:['Prueba 1'],
+    NOP:[
+      {h:'H1–H2', t:'Conjuntos numéricos · Operaciones básicas · Racionalización', type:'topic'},
+      {h:'H3', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Resolución de ecuaciones de primer grado y sistemas de ecuaciones', type:'topic'},
+      {h:'H3', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Segmentos · Ángulos · Ángulos entre paralelas', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:2, dates:'30/03 – 01/04', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'Operaciones combinadas (problemas)', type:'topic'},
+      {h:'H3', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Planteamiento y resolución de ecuaciones', type:'topic'},
+      {h:'H3', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Triángulos — Teoremas fundamentales', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:3, dates:'06/04 – 10/04', evals:['📝 Práctica 1'],
+    NOP:[
+      {h:'H1–H2', t:'Fracciones', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Teoría de exponentes', type:'topic'},
+      {h:'H3–H4', t:'Expresiones algebraicas y Polinomios', type:'topic'},
+      {h:'H5', t:'Simulacro previo a la Práctica 1', type:'sim'},
+      {h:'H6', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Líneas y puntos notables · Mediana relativa a la hipotenusa', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:4, dates:'13/04 – 17/04', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'Porcentaje', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1', t:'Operaciones con polinomios', type:'topic'},
+      {h:'H2', t:'Productos notables', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'Simulacro previo a la Práctica 1', type:'sim'},
+    ],
+    GEO:[
+      {h:'H1', t:'Proporcionalidad · Teorema de Thales', type:'topic'},
+      {h:'H2', t:'Semejanza de triángulos', type:'topic'},
+      {h:'H4', t:'Congruencia', type:'topic'},
+      {h:'H5', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:5, dates:'20/04 – 24/04', evals:[],
+    NOP:[
+      {h:'H1', t:'Magnitudes y Unidades', type:'topic'},
+      {h:'H3', t:'Notación Científica', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'División de polinomios', type:'topic'},
+      {h:'H3', t:'Factorización', type:'topic'},
+      {h:'H5', t:'CRP ALG', type:'crp'},
+      {h:'H6', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1', t:'Triángulos notables y Pitagóricos', type:'topic'},
+      {h:'H2', t:'Relaciones métricas', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+      {h:'H5', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:6, dates:'27/04 – 30/04', evals:['📝 Práctica 2'],
+    NOP:[
+      {h:'H1–H2', t:'Conjuntos', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Fracciones algebraicas', type:'topic'},
+      {h:'H3', t:'CRP ALG', type:'crp'},
+      {h:'H4', t:'Simulacro previo a la Práctica 2', type:'sim'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Áreas de triángulos', type:'topic'},
+      {h:'H3', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:7, dates:'04/05 – 08/05', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'Sucesiones y Progresiones', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1', t:'Ecuaciones cuadráticas', type:'topic'},
+      {h:'H4', t:'Ecuaciones reducibles', type:'topic'},
+      {h:'H5', t:'CRP ALG', type:'crp'},
+      {h:'H6', t:'CRP — Repaso General', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Cuadriláteros', type:'topic'},
+      {h:'H5', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:8, dates:'11/05 – 15/05', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'Sumatorias · Sistema Decimal', type:'topic'},
+      {h:'H4', t:'Actividad', type:'sim'},
+    ],
+    ALG:[
+      {h:'H1', t:'Operaciones con intervalos', type:'topic'},
+      {h:'H3', t:'Inecuaciones lineales', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'CRP ALG', type:'crp'},
+      {h:'H6', t:'CRP — Repaso General', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Polígonos · Circunferencia', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+      {h:'H5', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:9, dates:'18/05 – 22/05', evals:['📝 Práctica 3'],
+    NOP:[
+      {h:'H1–H2', t:'Divisibilidad', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1', t:'Inecuaciones polinómicas y racionales', type:'topic'},
+      {h:'H3', t:'Plano cartesiano', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'Simulacro previo a la Práctica 3', type:'sim'},
+    ],
+    GEO:[
+      {h:'H1', t:'Sistemas de medida angular · RT ángulos agudos / notables / complementarios', type:'topic'},
+      {h:'H3', t:'Resolución de triángulos rectángulos', type:'topic'},
+      {h:'H4', t:'Aplicaciones de RT en triángulos rectángulos', type:'topic'},
+      {h:'H5', t:'CRP GEO', type:'crp'},
+    ],
+  },
+  { num:10, dates:'25/05 – 29/05', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'Números primos', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Funciones I: Definición, Dominio y Rango, Función por tramos', type:'topic'},
+      {h:'H3', t:'Función lineal', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Identidades trigonométricas', type:'topic'},
+      {h:'H3', t:'Resolución de triángulos oblicuángulos', type:'topic'},
+      {h:'H4', t:'CRP TRI', type:'crp'},
+      {h:'H5', t:'CRP TRI', type:'crp'},
+    ],
+  },
+  { num:11, dates:'01/06 – 05/06', evals:[],
+    NOP:[
+      {h:'H1–H2', t:'MCM y MCD', type:'topic'},
+      {h:'H4', t:'CRP NOP', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Funciones II: Gráficas de funciones', type:'topic'},
+      {h:'H3', t:'Función cuadrática', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'CRP ALG', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1', t:'Poliedros y prismas', type:'topic'},
+      {h:'H2', t:'Pirámides', type:'topic'},
+      {h:'H3', t:'Sólidos de revolución', type:'topic'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+      {h:'H5', t:'CRP — Repaso General', type:'crp'},
+    ],
+  },
+  { num:12, dates:'08/06 – 12/06', evals:['📝 Práctica 4'],
+    NOP:[
+      {h:'H1', t:'Círculo Trigonométrico', type:'topic'},
+      {h:'H3', t:'Reducción al primer cuadrante', type:'topic'},
+      {h:'H4', t:'CRP TRI', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Promedios · Logaritmos', type:'topic'},
+      {h:'H3', t:'Ecuaciones logarítmicas', type:'topic'},
+      {h:'H4', t:'CRP ALG', type:'crp'},
+      {h:'H5', t:'Simulacro previo a la Práctica 4', type:'sim'},
+      {h:'H6', t:'CRP EST', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'RT de ángulos compuestos', type:'topic'},
+      {h:'H4', t:'CRP TRI', type:'crp'},
+      {h:'H5', t:'Actividad', type:'sim'},
+    ],
+  },
+  { num:13, dates:'15/06 – 19/06', evals:[],
+    NOP:[
+      {h:'H1', t:'Círculo Trigonométrico (cont.)', type:'topic'},
+      {h:'H2', t:'Ecuaciones trigonométricas', type:'topic'},
+      {h:'H4', t:'CRP TRI', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Gráficos de líneas · Función lineal (refuerzo)', type:'topic'},
+      {h:'H3', t:'CRP ALG', type:'crp'},
+      {h:'H6', t:'CRP EST', type:'crp'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Seminarios de repaso', type:'sim'},
+      {h:'H4', t:'CRP GEO', type:'crp'},
+      {h:'H5', t:'CRP — Repaso General', type:'crp'},
+    ],
+  },
+  { num:14, dates:'22/06 – 26/06', evals:[],
+    NOP:[
+      {h:'H3', t:'RT de ángulos compuestos (avanzado)', type:'topic'},
+      {h:'H4', t:'CRP TRI', type:'crp'},
+    ],
+    ALG:[
+      {h:'H1–H2', t:'Simulacros de Admisión — Resoluciones', type:'sim'},
+      {h:'H5', t:'Simulacro previo al Examen 1', type:'sim'},
+    ],
+    GEO:[
+      {h:'H1–H2', t:'Simulacros de Admisión — Resoluciones', type:'sim'},
+      {h:'H5', t:'CRP — Repaso General', type:'crp'},
+    ],
+  },
+  { num:15, dates:'30/06 – 03/07', evals:['🏆 Examen 1'],
+    NOP:[
+      {h:'—', t:'Simulacros de Admisión · Resoluciones', type:'sim'},
+    ],
+    ALG:[
+      {h:'—', t:'CRP EST · Repaso Final', type:'crp'},
+    ],
+    GEO:[
+      {h:'—', t:'CRP — Repaso General Final', type:'crp'},
+    ],
+  },
 ];
 
 const areas = [
@@ -494,28 +688,57 @@ function showPage(id, btn) {
 // ===================== CRONOGRAMA =====================
 function renderCronograma() {
   const c = document.getElementById('weeks-container');
+
+  // Legend
+  c.innerHTML = `
+    <div class="cron-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#185FA5;"></div> NOP — Números y Operaciones</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#533AB7;"></div> ALG — Álgebra / Funciones</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#0F6E56;"></div> GEO — Geometría / Trigonometría</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#b45309;border-radius:0;"></div> Simulacro / Actividad</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ccc9be;"></div> CRP — Clase de refuerzo y práctica</div>
+    </div>
+  `;
+
   weeks.forEach(w => {
     const div = document.createElement('div');
     div.className = 'week-card';
     const badges = w.evals.map(e => `<span class="eval-badge">${e}</span>`).join('');
+
+    function topicsHTML(items) {
+      return items.map(item => {
+        let cls = 'topic-text';
+        if (item.type === 'crp') cls += ' is-crp';
+        else if (item.type === 'sim') cls += ' is-sim';
+        return `<div class="topic-line">
+          <span class="hora-badge">${item.h}</span>
+          <span class="${cls}">${item.t}</span>
+        </div>`;
+      }).join('');
+    }
+
     div.innerHTML = `
-      <div class="week-hdr" onclick="toggleWeek('wb-${w.num}')">
+      <div class="week-hdr" onclick="toggleWeek('wb-${w.num}','wch-${w.num}')">
         <div class="week-left">
           <span class="week-num">Semana ${w.num}</span>
           <span class="week-dates">${w.dates}</span>
           <div class="week-badges">${badges}</div>
         </div>
-        <span class="chevron" id="chev-${w.num}">▼</span>
+        <span class="chevron" id="wch-${w.num}">▼</span>
       </div>
       <div class="week-body" id="wb-${w.num}">
-        ${Object.entries(w.areas).map(([areaKey, items]) => `
-          <div class="area-block">
-            <div class="area-label" style="color:${getAreaColor(areaKey)};">${areaKey}</div>
-            <div class="topic-chips">
-              ${items.map(item => `<span class="chip chip-${item.c}">${item.t}</span>`).join('')}
-            </div>
-          </div>
-        `).join('')}
+        <div class="area-row">
+          <div class="area-tag nop">NOP</div>
+          <div class="area-topics">${topicsHTML(w.NOP)}</div>
+        </div>
+        <div class="area-row">
+          <div class="area-tag alg">ALG</div>
+          <div class="area-topics">${topicsHTML(w.ALG)}</div>
+        </div>
+        <div class="area-row">
+          <div class="area-tag geo">GEO</div>
+          <div class="area-topics">${topicsHTML(w.GEO)}</div>
+        </div>
       </div>
     `;
     c.appendChild(div);
@@ -527,12 +750,11 @@ function getAreaColor(key) {
   return m[key] || '#6b6860';
 }
 
-function toggleWeek(id) {
+function toggleWeek(id, chevId) {
   const el = document.getElementById(id);
-  const num = id.replace('wb-','');
-  const ch = document.getElementById('chev-'+num);
+  const ch = document.getElementById(chevId);
   const open = el.classList.toggle('open');
-  ch.classList.toggle('open', open);
+  if (ch) ch.classList.toggle('open', open);
 }
 
 // ===================== TEMAS =====================
