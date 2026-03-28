@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas CEPREPUCP 2026.1 — Ciencias y Arquitectura</title>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e4e2db;
+    --border2: #ccc9be;
+    --text: #1a1916;
+    --text2: #6b6860;
+    --text3: #9e9c96;
+    --nop: #185FA5; --nop-bg: #E6F1FB; --nop-light: #ddeefa;
+    --alg: #533AB7; --alg-bg: #EEEDFE; --alg-light: #e4e2fc;
+    --geo: #0F6E56; --geo-bg: #E1F5EE; --geo-light: #d4f0e4;
+    --tri: #854F0B; --tri-bg: #FAEEDA; --tri-light: #f5e4c0;
+    --est: #993C1D; --est-bg: #FAECE7; --est-light: #f5ddd6;
+    --eval: #b5860a; --eval-bg: #fdf3d0;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  .app-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .app-title { font-size: 15px; font-weight: 600; }
+  .app-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .overall-pill { background: var(--nop-bg); color: var(--nop); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px; }
+
+  /* NAV */
+  .nav { display: flex; gap: 2px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 16px; overflow-x: auto; }
+  .nav-btn { padding: 10px 16px; border: none; background: none; cursor: pointer; font-size: 13px; color: var(--text2); border-bottom: 2px solid transparent; white-space: nowrap; transition: all .15s; }
+  .nav-btn.active { color: var(--text); border-bottom-color: var(--text); font-weight: 500; }
+  .nav-btn:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+  /* PAGES */
+  .page { display: none; padding: 20px; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* SECTION TITLES */
+  .sec-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin: 20px 0 8px; }
+  .sec-title:first-child { margin-top: 0; }
+
+  /* STATS */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .stat-val { font-size: 26px; font-weight: 600; line-height: 1; }
+  .stat-sub { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .overall-bar-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+  .overall-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .overall-fill { height: 100%; background: var(--nop); border-radius: 99px; transition: width .5s; }
+
+  /* WEEK CARDS */
+  .week-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+  .week-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .week-hdr:hover { background: var(--bg); }
+  .week-left { display: flex; align-items: center; gap: 10px; }
+  .week-num { font-size: 13px; font-weight: 600; }
+  .week-dates { font-size: 12px; color: var(--text2); }
+  .week-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .eval-badge { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--eval-bg); color: var(--eval); }
+  .week-body { display: none; border-top: 1px solid var(--border); }
+  .week-body.open { display: block; }
+  .area-block { border-bottom: 1px solid var(--border); padding: 12px 16px; }
+  .area-block:last-child { border-bottom: none; }
+  .area-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; margin-bottom: 8px; }
+  .topic-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12px; padding: 4px 11px; border-radius: 99px; border: 1px solid; }
+  .chip-nop { background: var(--nop-bg); color: var(--nop); border-color: #b5d4f4; }
+  .chip-alg { background: var(--alg-bg); color: var(--alg); border-color: #afa9ec; }
+  .chip-geo { background: var(--geo-bg); color: var(--geo); border-color: #9fe1cb; }
+  .chip-tri { background: var(--tri-bg); color: var(--tri); border-color: #fac775; }
+  .chip-est { background: var(--est-bg); color: var(--est); border-color: #f5c4b3; }
+  .chip-crp { background: var(--bg); color: var(--text3); border-color: var(--border); font-style: italic; }
+  .chip-sim { background: #fff8e1; color: #b45309; border-color: #fcd34d; font-weight: 600; }
+
+  /* TEMAS */
+  .area-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .area-sec-hdr { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; cursor: pointer; }
+  .area-sec-hdr:hover { background: var(--bg); }
+  .area-sec-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .a-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .area-prog-row { display: flex; align-items: center; gap: 8px; }
+  .pbar { width: 70px; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .pfill { height: 100%; border-radius: 99px; transition: width .4s; }
+  .pct-label { font-size: 12px; color: var(--text2); width: 30px; text-align: right; }
+  .topic-list { display: none; }
+  .topic-list.open { display: block; }
+  .topic-item { border-top: 1px solid var(--border); }
+  .topic-main { display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px; cursor: pointer; }
+  .topic-main:hover { background: var(--bg); }
+  .t-check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .t-check.on { border-color: transparent; }
+  .t-inner { width: 8px; height: 8px; border-radius: 50%; opacity: 0; transition: opacity .2s; }
+  .t-check.on .t-inner { opacity: 1; }
+  .t-info { flex: 1; }
+  .t-name { font-size: 14px; line-height: 1.4; }
+  .done-row .t-name { text-decoration: line-through; color: var(--text3); }
+  .t-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .t-toggle-detail { font-size: 11px; color: var(--nop); cursor: pointer; margin-top: 4px; display: inline-block; }
+  .t-toggle-detail:hover { text-decoration: underline; }
+  .t-detail { display: none; padding: 10px 16px 12px 46px; background: var(--bg); border-top: 1px solid var(--border); }
+  .t-detail.open { display: block; }
+  .detail-label { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
+  .act-chip { display: inline-block; font-size: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 99px; padding: 3px 10px; margin: 2px 3px 2px 0; color: var(--text2); }
+  .notes-area { width: 100%; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; color: var(--text); background: var(--surface); resize: vertical; min-height: 60px; }
+  .notes-area:focus { outline: none; border-color: var(--nop); }
+  .material-link { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--nop); margin-top: 4px; }
+  .material-link a { color: inherit; }
+
+  /* TAREAS */
+  .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; }
+  .task-hdr { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; }
+  .task-hdr:hover { background: var(--bg); }
+  .task-check { width: 22px; height: 22px; border-radius: var(--radius-sm); border: 1.5px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .task-check.done { background: #16a34a; border-color: #16a34a; color: white; }
+  .task-info { flex: 1; }
+  .task-name { font-size: 14px; font-weight: 500; }
+  .task-done-name { text-decoration: line-through; color: var(--text3); }
+  .task-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .task-area-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+  .new-task-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+  .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .form-input { flex: 1; min-width: 160px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; color: var(--text); background: var(--bg); }
+  .form-input:focus { outline: none; border-color: var(--nop); background: var(--surface); }
+  .form-select { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-family: inherit; color: var(--text); background: var(--bg); cursor: pointer; }
+  .btn-add { padding: 8px 18px; background: var(--text); color: white; border: none; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; font-weight: 500; white-space: nowrap; }
+  .btn-add:hover { opacity: .85; }
+  .btn-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 0 4px; flex-shrink: 0; }
+  .btn-del:hover { color: #dc2626; }
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--text2); font-size: 13px; }
+
+  /* MATERIALES */
+  .mat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 12px; }
+  .mat-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .mat-info { flex: 1; }
+  .mat-name { font-size: 14px; font-weight: 500; }
+  .mat-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .mat-link { font-size: 12px; color: var(--nop); margin-top: 3px; word-break: break-all; }
+  .mat-link a { color: inherit; }
+  .upload-area { border: 2px dashed var(--border2); border-radius: var(--radius); padding: 24px 16px; text-align: center; color: var(--text2); font-size: 13px; margin-bottom: 14px; cursor: pointer; transition: all .2s; }
+  .upload-area:hover { border-color: var(--nop); color: var(--nop); background: var(--nop-bg); }
+  .upload-area p { margin-top: 6px; font-size: 12px; color: var(--text3); }
+
+  /* PROGRESO */
+  .prog-area-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .prog-area-name { font-size: 13px; width: 180px; flex-shrink: 0; }
+  .prog-area-bar { flex: 1; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .prog-area-fill { height: 100%; border-radius: 99px; transition: width .4s; }
+  .prog-area-pct { font-size: 12px; color: var(--text2); width: 34px; text-align: right; flex-shrink: 0; }
+  .chevron { font-size: 10px; color: var(--text3); transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  @media (max-width: 600px) {
+    .app-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .page { padding: 12px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .prog-area-name { width: 120px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div>
+    <div class="app-title">Matemáticas — CEPREPUCP 2026.1</div>
+    <div class="app-sub">Ciencias y Arquitectura · 15 semanas · Del 24/03 al 03/07</div>
+  </div>
+  <div class="overall-pill" id="header-pct">0% completado</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('cronograma',this)">📅 Cronograma</button>
+  <button class="nav-btn" onclick="showPage('temas',this)">📚 Temas</button>
+  <button class="nav-btn" onclick="showPage('tareas',this)">✅ Tareas</button>
+  <button class="nav-btn" onclick="showPage('materiales',this)">📁 Materiales</button>
+  <button class="nav-btn" onclick="showPage('progreso',this)">📊 Progreso</button>
+</div>
+
+<!-- CRONOGRAMA -->
+<div class="page active" id="page-cronograma">
+  <div id="weeks-container"></div>
+</div>
+
+<!-- TEMAS -->
+<div class="page" id="page-temas">
+  <div id="temas-container"></div>
+  <div style="margin-top:12px;">
+    <button onclick="resetTopics()" style="font-size:12px;color:var(--text2);background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 14px;cursor:pointer;">Reiniciar progreso de temas</button>
+  </div>
+</div>
+
+<!-- TAREAS -->
+<div class="page" id="page-tareas">
+  <div class="new-task-form">
+    <div class="sec-title" style="margin-top:0;">Nueva tarea</div>
+    <div class="form-row" style="margin-bottom:8px;">
+      <input class="form-input" id="task-name" placeholder="Nombre de la tarea o actividad..." />
+    </div>
+    <div class="form-row">
+      <select class="form-select" id="task-area">
+        <option value="NOP">Números y Op.</option>
+        <option value="ALG">Álgebra</option>
+        <option value="GEO">Geometría</option>
+        <option value="TRI">Trigonometría</option>
+        <option value="EST">Estadística</option>
+        <option value="GEN">General</option>
+      </select>
+      <input class="form-input" id="task-due" type="date" />
+      <input class="form-input" id="task-note" placeholder="Descripción (opcional)..." style="flex:2;" />
+      <button class="btn-add" onclick="addTask()">+ Agregar</button>
+    </div>
+  </div>
+  <div class="sec-title">Pendientes</div>
+  <div id="tasks-pending"></div>
+  <div class="sec-title" style="margin-top:16px;">Completadas</div>
+  <div id="tasks-done"></div>
+</div>
+
+<!-- MATERIALES -->
+<div class="page" id="page-materiales">
+  <div class="new-task-form">
+    <div class="sec-title" style="margin-top:0;">Agregar material o recurso</div>
+    <div class="form-row" style="margin-bottom:8px;">
+      <input class="form-input" id="mat-name" placeholder="Nombre del material (ej: Guía de fracciones)..." style="flex:2;" />
+      <select class="form-select" id="mat-area">
+        <option value="NOP">Números y Op.</option>
+        <option value="ALG">Álgebra</option>
+        <option value="GEO">Geometría</option>
+        <option value="TRI">Trigonometría</option>
+        <option value="EST">Estadística</option>
+        <option value="GEN">General</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input class="form-input" id="mat-url" placeholder="Link (Google Drive, YouTube, PDF, etc.)..." style="flex:3;" />
+      <select class="form-select" id="mat-type">
+        <option value="📄">PDF / Doc</option>
+        <option value="🎥">Video</option>
+        <option value="🔗">Link</option>
+        <option value="📝">Apuntes</option>
+        <option value="📊">Práctica</option>
+      </select>
+      <button class="btn-add" onclick="addMaterial()">+ Agregar</button>
+    </div>
+  </div>
+  <div class="sec-title">Recursos del curso</div>
+  <div id="materials-list"></div>
+</div>
+
+<!-- PROGRESO -->
+<div class="page" id="page-progreso">
+  <div class="stats-row" id="stats-grid"></div>
+  <div class="overall-bar-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:500;">Progreso general del temario</span>
+      <span id="gen-pct-label" style="font-size:13px;font-weight:600;">0%</span>
+    </div>
+    <div class="overall-bar"><div class="overall-fill" id="overall-fill" style="width:0%"></div></div>
+  </div>
+  <div class="sec-title">Por área</div>
+  <div id="area-prog-list"></div>
+  <div class="sec-title" style="margin-top:20px;">Evaluaciones del ciclo</div>
+  <div id="evals-list"></div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const weeks = [
+  { num:1, dates:'24/03–27/03', evals:['Prueba 1'], areas:{
+    NOP:[{t:'Conjuntos numéricos',c:'nop'},{t:'Operaciones básicas / Racionalización',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Resolución de ecuaciones de primer grado y sistemas',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Segmentos',c:'geo'},{t:'Ángulos / Ángulos entre paralelas',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:2, dates:'30/03–01/04', evals:[], areas:{
+    NOP:[{t:'Operaciones combinadas (problemas)',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Planteamiento y resolución de ecuaciones',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Triángulos – Teoremas fundamentales',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:3, dates:'06/04–10/04', evals:['Práctica 1'], areas:{
+    NOP:[{t:'Fracciones',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Teoría de exponentes',c:'alg'},{t:'Expresiones algebraicas y Polinomios',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 1',c:'sim'}],
+    GEO:[{t:'Líneas y puntos notables',c:'geo'},{t:'Mediana relativa a la hipotenusa',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:4, dates:'13/04–17/04', evals:[], areas:{
+    NOP:[{t:'Porcentaje',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Operaciones con polinomios',c:'alg'},{t:'Productos notables',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 1',c:'sim'}],
+    GEO:[{t:'Proporcionalidad / Teorema de Thales',c:'geo'},{t:'Semejanza de triángulos',c:'geo'},{t:'Congruencia',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:5, dates:'20/04–24/04', evals:[], areas:{
+    NOP:[{t:'Magnitudes y Unidades',c:'nop'},{t:'Notación Científica',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'División de polinomios',c:'alg'},{t:'Factorización',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Triángulos notables y Pitagóricos',c:'geo'},{t:'Relaciones métricas',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:6, dates:'27/04–30/04', evals:['Práctica 2'], areas:{
+    NOP:[{t:'Conjuntos',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Fracciones algebraicas',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 2',c:'sim'}],
+    GEO:[{t:'Áreas de triángulos',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:7, dates:'04/05–08/05', evals:[], areas:{
+    NOP:[{t:'Sucesiones y Progresiones',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Ecuaciones cuadráticas',c:'alg'},{t:'Ecuaciones reducibles',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'CRP – Repaso General',c:'crp'}],
+    GEO:[{t:'Cuadriláteros',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:8, dates:'11/05–15/05', evals:[], areas:{
+    NOP:[{t:'Sumatorias',c:'nop'},{t:'Sistema Decimal',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Operaciones con intervalos',c:'alg'},{t:'Inecuaciones lineales',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Polígonos',c:'geo'},{t:'Circunferencia',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:9, dates:'18/05–22/05', evals:['Práctica 3'], areas:{
+    NOP:[{t:'Divisibilidad',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Inecuaciones polinómicas y racionales',c:'alg'},{t:'Plano cartesiano',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Práctica 3',c:'sim'}],
+    GEO:[{t:'Sistemas de medida angular',c:'geo'},{t:'RT de ángulos agudos / notables / complementarios',c:'tri'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:10, dates:'25/05–29/05', evals:[], areas:{
+    NOP:[{t:'Números primos',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Funciones I: Definición, Dominio y Rango, Función por tramos',c:'alg'},{t:'Función lineal',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Resolución de triángulos rectángulos',c:'tri'},{t:'Aplicaciones de RT en triángulos rectángulos',c:'tri'},{t:'CRP TRI',c:'crp'}]
+  }},
+  { num:11, dates:'01/06–05/06', evals:[], areas:{
+    NOP:[{t:'MCM y MCD',c:'nop'},{t:'CRP NOP',c:'crp'}],
+    ALG:[{t:'Funciones II: Gráficas de funciones',c:'alg'},{t:'Función cuadrática',c:'alg'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Identidades trigonométricas',c:'tri'},{t:'Resolución de triángulos oblicuángulos',c:'tri'},{t:'CRP TRI',c:'crp'}]
+  }},
+  { num:12, dates:'08/06–12/06', evals:['Práctica 4'], areas:{
+    NOP:[{t:'Círculo Trigonométrico',c:'tri'},{t:'CRP TRI',c:'crp'}],
+    ALG:[{t:'Promedios',c:'est'},{t:'Logaritmos',c:'alg'},{t:'CRP EST',c:'crp'},{t:'Simulacro previo Práctica 4',c:'sim'}],
+    GEO:[{t:'Poliedros y prismas',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:13, dates:'15/06–19/06', evals:[], areas:{
+    NOP:[{t:'Reducción al primer cuadrante',c:'tri'},{t:'RT de ángulos compuestos',c:'tri'},{t:'CRP TRI',c:'crp'}],
+    ALG:[{t:'Ecuaciones logarítmicas',c:'alg'},{t:'Gráficos de líneas',c:'est'},{t:'CRP ALG',c:'crp'}],
+    GEO:[{t:'Pirámides',c:'geo'},{t:'Sólidos de revolución',c:'geo'},{t:'CRP GEO',c:'crp'}]
+  }},
+  { num:14, dates:'22/06–26/06', evals:[], areas:{
+    NOP:[{t:'Ecuaciones trigonométricas',c:'tri'},{t:'CRP TRI',c:'crp'}],
+    ALG:[{t:'Seminarios de repaso',c:'alg'},{t:'CRP ALG',c:'crp'},{t:'Simulacro previo Examen 1',c:'sim'}],
+    GEO:[{t:'CRP GEO – Repaso General',c:'crp'}]
+  }},
+  { num:15, dates:'30/06–03/07', evals:['Examen 1'], areas:{
+    NOP:[{t:'Simulacros de Admisión / Resoluciones',c:'sim'}],
+    ALG:[{t:'CRP EST',c:'crp'}],
+    GEO:[{t:'CRP – Repaso General',c:'crp'}]
+  }},
+];
+
+const areas = [
+  { id:'nop', name:'Números y Operaciones', color:'#185FA5', bg:'#E6F1FB',
+    topics:[
+      {name:'Conjuntos numéricos',level:'Base universitario',sem:1,acts:['Identificar tipo numérico para 20 expresiones']},
+      {name:'Operaciones básicas / Racionalización',level:'Base — obligatorio dominar',sem:1,acts:['Lista de 10 ejercicios de racionalización con procedimiento completo']},
+      {name:'Operaciones combinadas (problemas)',level:'Alto — tipo PUCP',sem:2,acts:['5 problemas con procedimiento + 1 problema inventado por el alumno']},
+      {name:'Fracciones',level:'Intermedio-alto',sem:3,acts:['Ejercicios de fracciones compuestas','Problemas de aplicación']},
+      {name:'Porcentaje',level:'Alto',sem:4,acts:['Problemas de variaciones porcentuales','Análisis de error común']},
+      {name:'Magnitudes y Unidades',level:'Intermedio',sem:5,acts:['Conversiones entre sistemas de unidades']},
+      {name:'Notación Científica',level:'Base',sem:5,acts:['10 ejercicios de conversión a notación científica']},
+      {name:'Conjuntos',level:'Intermedio',sem:6,acts:['Operaciones con conjuntos: unión, intersección, diferencia']},
+      {name:'Sucesiones y Progresiones',level:'Alto',sem:7,acts:['Identificar y calcular PA y PG, 8 ejercicios']},
+      {name:'Sumatorias',level:'Alto — universitario',sem:8,acts:['5 sumatorias con notación sigma']},
+      {name:'Sistema Decimal',level:'Base',sem:8,acts:['Conversión entre bases numéricas']},
+      {name:'Divisibilidad',level:'Intermedio',sem:9,acts:['Criterios de divisibilidad para 6 bases']},
+      {name:'Números primos',level:'Intermedio',sem:10,acts:['Factorización de 10 números en primos']},
+      {name:'MCM y MCD',level:'Intermedio-alto',sem:11,acts:['5 problemas de aplicación de MCM y MCD']},
+    ]
+  },
+  { id:'alg', name:'Álgebra', color:'#533AB7', bg:'#EEEDFE',
+    topics:[
+      {name:'Resolución de ecuaciones de primer grado y sistemas',level:'Base universitario',sem:1,acts:['10 ecuaciones con verificación','3 sistemas 3×3 por los 3 métodos']},
+      {name:'Planteamiento y resolución de ecuaciones',level:'Alto — tipo PUCP',sem:2,acts:['3 problemas de contexto real planteados y resueltos']},
+      {name:'Teoría de exponentes',level:'Intermedio',sem:3,acts:['15 ejercicios identificando ley de exponente aplicada']},
+      {name:'Expresiones algebraicas y Polinomios',level:'Intermedio',sem:3,acts:['Simplificación de 10 expresiones']},
+      {name:'Operaciones con polinomios',level:'Intermedio-alto',sem:4,acts:['División sintética + larga, 5 casos cada una']},
+      {name:'Productos notables',level:'Alto',sem:4,acts:['Hoja de 15 ejercicios por caso']},
+      {name:'División de polinomios',level:'Alto',sem:5,acts:['Ruffini y división larga, 6 ejercicios']},
+      {name:'Factorización',level:'Alto — tipo PUCP',sem:5,acts:['Factorizar 12 expresiones identificando el caso']},
+      {name:'Fracciones algebraicas',level:'Alto',sem:6,acts:['Simplificación y operaciones con fracciones algebraicas']},
+      {name:'Ecuaciones cuadráticas',level:'Alto',sem:7,acts:['Fórmula general + factorización, 8 ecuaciones']},
+      {name:'Ecuaciones reducibles',level:'Alto',sem:7,acts:['5 ecuaciones reducibles a cuadráticas']},
+      {name:'Operaciones con intervalos',level:'Intermedio',sem:8,acts:['Operaciones de unión, intersección y complemento']},
+      {name:'Inecuaciones lineales',level:'Intermedio-alto',sem:8,acts:['10 inecuaciones con representación gráfica']},
+      {name:'Inecuaciones polinómicas y racionales',level:'Alto',sem:9,acts:['6 inecuaciones con estudio de signo']},
+      {name:'Funciones I: Definición, Dominio y Rango, por tramos',level:'Alto — universitario',sem:9,acts:['Calcular dominio y rango de 8 funciones','Graficar 3 funciones por tramos']},
+      {name:'Función lineal',level:'Intermedio',sem:9,acts:['Graficar y hallar ecuación de 5 rectas']},
+      {name:'Funciones II: Gráficas de funciones',level:'Alto',sem:10,acts:['Identificar comportamiento de 6 funciones desde su gráfica']},
+      {name:'Función cuadrática',level:'Alto',sem:10,acts:['Vértice, intersecciones y graficar 4 parábolas']},
+      {name:'Promedios',level:'Intermedio',sem:12,acts:['Media, mediana, moda en 5 conjuntos de datos']},
+      {name:'Logaritmos',level:'Alto — universitario',sem:12,acts:['Propiedades: 10 ejercicios de simplificación']},
+      {name:'Ecuaciones logarítmicas',level:'Alto',sem:13,acts:['6 ecuaciones logarítmicas con verificación']},
+    ]
+  },
+  { id:'geo', name:'Geometría',color:'#0F6E56', bg:'#E1F5EE',
+    topics:[
+      {name:'Segmentos',level:'Base',sem:1,acts:['Problemas de bisectriz y punto medio']},
+      {name:'Ángulos / Ángulos entre paralelas',level:'Intermedio',sem:1,acts:['Diagrama propio con cálculo de todos los ángulos']},
+      {name:'Triángulos – Teoremas fundamentales',level:'Intermedio-alto',sem:2,acts:['Demostración del teorema de la suma de ángulos']},
+      {name:'Líneas y puntos notables',level:'Alto',sem:3,acts:['Construcción de los 4 puntos notables']},
+      {name:'Mediana relativa a la hipotenusa',level:'Alto',sem:3,acts:['3 problemas con demostración']},
+      {name:'Proporcionalidad / Teorema de Thales',level:'Alto',sem:4,acts:['5 aplicaciones directas e inversas']},
+      {name:'Semejanza de triángulos',level:'Alto — tipo PUCP',sem:4,acts:['4 demostraciones con criterio justificado']},
+      {name:'Congruencia',level:'Alto',sem:4,acts:['4 demostraciones con criterio SAS/ASA/SSS/AAS']},
+      {name:'Triángulos notables y Pitagóricos',level:'Alto',sem:5,acts:['Identificar y resolver 6 triángulos notables']},
+      {name:'Relaciones métricas',level:'Alto — tipo PUCP',sem:5,acts:['5 problemas de relaciones métricas en triángulos']},
+      {name:'Áreas de triángulos',level:'Intermedio-alto',sem:6,acts:['Calcular área con 4 fórmulas distintas']},
+      {name:'Cuadriláteros',level:'Intermedio-alto',sem:7,acts:['Propiedades y áreas de 6 cuadriláteros']},
+      {name:'Polígonos',level:'Intermedio',sem:8,acts:['Suma de ángulos interiores y exteriores']},
+      {name:'Circunferencia',level:'Alto',sem:8,acts:['Arcos, cuerdas, tangentes: 6 problemas']},
+      {name:'Poliedros y prismas',level:'Intermedio',sem:12,acts:['Áreas y volúmenes de 4 prismas']},
+      {name:'Pirámides',level:'Intermedio',sem:13,acts:['Área lateral, total y volumen de 3 pirámides']},
+      {name:'Sólidos de revolución',level:'Intermedio-alto',sem:13,acts:['Cilindro, cono, esfera: áreas y volúmenes']},
+    ]
+  },
+  { id:'tri', name:'Trigonometría', color:'#854F0B', bg:'#FAEEDA',
+    topics:[
+      {name:'Sistemas de medida angular',level:'Base',sem:9,acts:['Conversión entre grados, minutos, segundos y radianes']},
+      {name:'RT de ángulos agudos / notables / complementarios',level:'Intermedio',sem:9,acts:['Tabla completa de razones trigonométricas notables']},
+      {name:'Aplicaciones de RT en triángulos rectángulos',level:'Alto',sem:10,acts:['6 problemas de aplicación con diagrama']},
+      {name:'Resolución de triángulos rectángulos',level:'Alto',sem:10,acts:['5 triángulos rectángulos resueltos completamente']},
+      {name:'Identidades trigonométricas',level:'Alto — universitario',sem:11,acts:['Demostrar 5 identidades fundamentales']},
+      {name:'Resolución de triángulos oblicuángulos',level:'Alto',sem:11,acts:['Ley de senos y cosenos: 4 triángulos']},
+      {name:'Círculo trigonométrico',level:'Alto',sem:12,acts:['Graficar los 4 cuadrantes con valores exactos']},
+      {name:'Reducción al primer cuadrante',level:'Alto',sem:13,acts:['Reducir 10 expresiones al primer cuadrante']},
+      {name:'RT de ángulos compuestos',level:'Alto — universitario',sem:13,acts:['Identidades de suma y diferencia: 6 ejercicios']},
+      {name:'Ecuaciones trigonométricas',level:'Alto',sem:14,acts:['Resolver 5 ecuaciones trigonométricas']},
+    ]
+  },
+  { id:'est', name:'Estadística', color:'#993C1D', bg:'#FAECE7',
+    topics:[
+      {name:'Promedios (media, mediana, moda)',level:'Intermedio',sem:12,acts:['Calcular las 3 medidas en 5 conjuntos de datos']},
+      {name:'Gráficos de líneas y barras',level:'Base',sem:13,acts:['Construir e interpretar 2 gráficos']},
+    ]
+  },
+];
+
+const evals = [
+  {name:'Prueba 1', week:1, date:'Semana 1 (24–27 mar)'},
+  {name:'Práctica 1', week:3, date:'Semana 3 (06–10 abr)'},
+  {name:'Práctica 2', week:6, date:'Semana 6 (27–30 abr)'},
+  {name:'Práctica 3', week:9, date:'Semana 9 (18–22 may)'},
+  {name:'Práctica 4', week:12, date:'Semana 12 (08–12 jun)'},
+  {name:'Examen 1', week:15, date:'Semana 15 (30 jun–03 jul)'},
+];
+
+// ===================== STATE =====================
+let topicState = {};
+let topicNotes = {};
+let tasks = [];
+let materials = [];
+let totalTopics = 0;
+
+function initState() {
+  const saved = localStorage.getItem('cepre_state');
+  if (saved) {
+    const s = JSON.parse(saved);
+    topicState = s.topicState || {};
+    topicNotes = s.topicNotes || {};
+    tasks = s.tasks || [];
+    materials = s.materials || [];
+  }
+  areas.forEach(a => a.topics.forEach((t, i) => {
+    const k = a.id+'_'+i;
+    if (!(k in topicState)) topicState[k] = false;
+    if (!(k in topicNotes)) topicNotes[k] = '';
+    totalTopics++;
+  }));
+}
+
+function saveState() {
+  localStorage.setItem('cepre_state', JSON.stringify({topicState, topicNotes, tasks, materials}));
+  updateHeaderPct();
+}
+
+function updateHeaderPct() {
+  const done = Object.values(topicState).filter(Boolean).length;
+  const pct = totalTopics > 0 ? Math.round(done/totalTopics*100) : 0;
+  document.getElementById('header-pct').textContent = pct + '% completado';
+}
+
+// ===================== NAV =====================
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'progreso') renderProgreso();
+  if (id === 'tareas') renderTasks();
+  if (id === 'materiales') renderMaterials();
+}
+
+// ===================== CRONOGRAMA =====================
+function renderCronograma() {
+  const c = document.getElementById('weeks-container');
+  weeks.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'week-card';
+    const badges = w.evals.map(e => `<span class="eval-badge">${e}</span>`).join('');
+    div.innerHTML = `
+      <div class="week-hdr" onclick="toggleWeek('wb-${w.num}')">
+        <div class="week-left">
+          <span class="week-num">Semana ${w.num}</span>
+          <span class="week-dates">${w.dates}</span>
+          <div class="week-badges">${badges}</div>
+        </div>
+        <span class="chevron" id="chev-${w.num}">▼</span>
+      </div>
+      <div class="week-body" id="wb-${w.num}">
+        ${Object.entries(w.areas).map(([areaKey, items]) => `
+          <div class="area-block">
+            <div class="area-label" style="color:${getAreaColor(areaKey)};">${areaKey}</div>
+            <div class="topic-chips">
+              ${items.map(item => `<span class="chip chip-${item.c}">${item.t}</span>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    c.appendChild(div);
+  });
+}
+
+function getAreaColor(key) {
+  const m = {NOP:'#185FA5',ALG:'#533AB7',GEO:'#0F6E56'};
+  return m[key] || '#6b6860';
+}
+
+function toggleWeek(id) {
+  const el = document.getElementById(id);
+  const num = id.replace('wb-','');
+  const ch = document.getElementById('chev-'+num);
+  const open = el.classList.toggle('open');
+  ch.classList.toggle('open', open);
+}
+
+// ===================== TEMAS =====================
+function renderTemas() {
+  const c = document.getElementById('temas-container');
+  c.innerHTML = '';
+  areas.forEach(area => {
+    const done = area.topics.filter((_,i) => topicState[area.id+'_'+i]).length;
+    const pct = Math.round(done/area.topics.length*100);
+    const sec = document.createElement('div');
+    sec.className = 'area-section';
+    sec.innerHTML = `
+      <div class="area-sec-hdr" onclick="toggleAreaSec('tl-${area.id}','tch-${area.id}')">
+        <div class="area-sec-title">
+          <div class="a-dot" style="background:${area.color};"></div>
+          ${area.name}
+        </div>
+        <div class="area-prog-row">
+          <div class="pbar"><div class="pfill" id="pf-${area.id}" style="background:${area.color};width:${pct}%"></div></div>
+          <span class="pct-label" id="pp-${area.id}">${pct}%</span>
+          <span class="chevron" id="tch-${area.id}">▼</span>
+        </div>
+      </div>
+      <div class="topic-list" id="tl-${area.id}">
+        ${area.topics.map((t,i) => `
+          <div class="topic-item">
+            <div class="topic-main${topicState[area.id+'_'+i]?' done-row':''}" id="tr-${area.id}-${i}" onclick="toggleTopic('${area.id}',${i})">
+              <div class="t-check${topicState[area.id+'_'+i]?' on':''}" id="tc-${area.id}-${i}" style="${topicState[area.id+'_'+i]?'background:'+area.color+';':''}">
+                <div class="t-inner" style="background:white;"></div>
+              </div>
+              <div class="t-info">
+                <div class="t-name">${t.name}</div>
+                <div class="t-meta">Semana ${t.sem} · ${t.level}</div>
+                <span class="t-toggle-detail" onclick="event.stopPropagation();toggleDetail('td-${area.id}-${i}')">+ Actividades y notas</span>
+              </div>
+            </div>
+            <div class="t-detail" id="td-${area.id}-${i}">
+              <div class="detail-label">Actividades a entregar</div>
+              ${t.acts.map(a => `<span class="act-chip">→ ${a}</span>`).join('')}
+              <div class="detail-label" style="margin-top:10px;">Mis notas y recursos</div>
+              <textarea class="notes-area" placeholder="Agrega apuntes, links, dudas..." oninput="saveNote('${area.id}',${i},this.value)">${topicNotes[area.id+'_'+i]||''}</textarea>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    c.appendChild(sec);
+  });
+}
+
+function toggleAreaSec(listId, chevId) {
+  const el = document.getElementById(listId);
+  const ch = document.getElementById(chevId);
+  const open = el.classList.toggle('open');
+  ch.classList.toggle('open', open);
+}
+
+function toggleDetail(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function saveNote(aId, i, val) {
+  topicNotes[aId+'_'+i] = val;
+  saveState();
+}
+
+function toggleTopic(aId, i) {
+  const k = aId+'_'+i;
+  topicState[k] = !topicState[k];
+  const area = areas.find(a => a.id === aId);
+  const row = document.getElementById('tr-'+aId+'-'+i);
+  const check = document.getElementById('tc-'+aId+'-'+i);
+  if (topicState[k]) {
+    row.classList.add('done-row');
+    check.classList.add('on');
+    check.style.background = area.color;
+  } else {
+    row.classList.remove('done-row');
+    check.classList.remove('on');
+    check.style.background = '';
+  }
+  const done = area.topics.filter((_,j) => topicState[aId+'_'+j]).length;
+  const pct = Math.round(done/area.topics.length*100);
+  const pf = document.getElementById('pf-'+aId);
+  const pp = document.getElementById('pp-'+aId);
+  if (pf) pf.style.width = pct+'%';
+  if (pp) pp.textContent = pct+'%';
+  saveState();
+}
+
+function resetTopics() {
+  if (!confirm('¿Reiniciar todo el progreso de temas?')) return;
+  Object.keys(topicState).forEach(k => topicState[k] = false);
+  Object.keys(topicNotes).forEach(k => topicNotes[k] = '');
+  saveState();
+  renderTemas();
+}
+
+// ===================== TAREAS =====================
+function renderTasks() {
+  const pending = document.getElementById('tasks-pending');
+  const done = document.getElementById('tasks-done');
+  const pendingTasks = tasks.filter(t => !t.done);
+  const doneTasks = tasks.filter(t => t.done);
+
+  pending.innerHTML = pendingTasks.length === 0
+    ? '<div class="empty-state">No hay tareas pendientes 🎉</div>'
+    : pendingTasks.map(t => taskHTML(t)).join('');
+
+  done.innerHTML = doneTasks.length === 0
+    ? '<div class="empty-state" style="font-size:12px;padding:16px;">Sin tareas completadas aún</div>'
+    : doneTasks.map(t => taskHTML(t)).join('');
+}
+
+function taskHTML(t) {
+  const areaColors = {NOP:'#185FA5',ALG:'#533AB7',GEO:'#0F6E56',TRI:'#854F0B',EST:'#993C1D',GEN:'#6b6860'};
+  const areaBgs = {NOP:'#E6F1FB',ALG:'#EEEDFE',GEO:'#E1F5EE',TRI:'#FAEEDA',EST:'#FAECE7',GEN:'#f0ede6'};
+  const c = areaColors[t.area]||'#6b6860';
+  const bg = areaBgs[t.area]||'#f0ede6';
+  return `
+    <div class="task-card">
+      <div class="task-hdr" onclick="toggleTaskDone('${t.id}')">
+        <div class="task-check${t.done?' done':''}">${t.done?'✓':''}</div>
+        <div class="task-info">
+          <div class="task-name${t.done?' task-done-name':''}">${t.name}</div>
+          <div class="task-meta">
+            <span class="task-area-badge" style="background:${bg};color:${c};">${t.area}</span>
+            ${t.due ? ' · Entrega: '+t.due : ''}
+            ${t.note ? ' · '+t.note : ''}
+          </div>
+        </div>
+        <button class="btn-del" onclick="event.stopPropagation();deleteTask('${t.id}')">×</button>
+      </div>
+    </div>
+  `;
+}
+
+function addTask() {
+  const name = document.getElementById('task-name').value.trim();
+  if (!name) return;
+  tasks.push({
+    id: Date.now()+'',
+    name,
+    area: document.getElementById('task-area').value,
+    due: document.getElementById('task-due').value,
+    note: document.getElementById('task-note').value.trim(),
+    done: false
+  });
+  document.getElementById('task-name').value = '';
+  document.getElementById('task-due').value = '';
+  document.getElementById('task-note').value = '';
+  saveState();
+  renderTasks();
+}
+
+function toggleTaskDone(id) {
+  const t = tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveState(); renderTasks(); }
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  saveState();
+  renderTasks();
+}
+
+// ===================== MATERIALES =====================
+function renderMaterials() {
+  const list = document.getElementById('materials-list');
+  if (materials.length === 0) {
+    list.innerHTML = '<div class="empty-state">Aún no hay materiales. Agrega un link de Drive, YouTube, PDF, etc.</div>';
+    return;
+  }
+  const areaColors = {NOP:'#185FA5',ALG:'#533AB7',GEO:'#0F6E56',TRI:'#854F0B',EST:'#993C1D',GEN:'#6b6860'};
+  const areaBgs = {NOP:'#E6F1FB',ALG:'#EEEDFE',GEO:'#E1F5EE',TRI:'#FAEEDA',EST:'#FAECE7',GEN:'#f0ede6'};
+  list.innerHTML = materials.map(m => `
+    <div class="mat-card">
+      <div class="mat-icon" style="background:${areaBgs[m.area]||'#f0ede6'};">${m.type}</div>
+      <div class="mat-info">
+        <div class="mat-name">${m.name}</div>
+        <div class="mat-meta">
+          <span style="font-size:11px;padding:2px 8px;border-radius:99px;background:${areaBgs[m.area]||'#f0ede6'};color:${areaColors[m.area]||'#6b6860'};">${m.area}</span>
+        </div>
+        ${m.url ? `<div class="mat-link"><a href="${m.url}" target="_blank">🔗 ${m.url.length > 60 ? m.url.slice(0,60)+'...' : m.url}</a></div>` : ''}
+      </div>
+      <button class="btn-del" onclick="deleteMaterial('${m.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+function addMaterial() {
+  const name = document.getElementById('mat-name').value.trim();
+  if (!name) return;
+  materials.push({
+    id: Date.now()+'',
+    name,
+    area: document.getElementById('mat-area').value,
+    url: document.getElementById('mat-url').value.trim(),
+    type: document.getElementById('mat-type').value,
+  });
+  document.getElementById('mat-name').value = '';
+  document.getElementById('mat-url').value = '';
+  saveState();
+  renderMaterials();
+}
+
+function deleteMaterial(id) {
+  materials = materials.filter(m => m.id !== id);
+  saveState();
+  renderMaterials();
+}
+
+// ===================== PROGRESO =====================
+function renderProgreso() {
+  const done = Object.values(topicState).filter(Boolean).length;
+  const pct = totalTopics > 0 ? Math.round(done/totalTopics*100) : 0;
+  document.getElementById('overall-fill').style.width = pct+'%';
+  document.getElementById('gen-pct-label').textContent = pct+'%';
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Temas completados</div><div class="stat-val">${done}</div><div class="stat-sub">de ${totalTopics} temas</div></div>
+    <div class="stat-card"><div class="stat-label">Tareas pendientes</div><div class="stat-val">${tasks.filter(t=>!t.done).length}</div><div class="stat-sub">${tasks.filter(t=>t.done).length} completadas</div></div>
+    <div class="stat-card"><div class="stat-label">Semanas del ciclo</div><div class="stat-val">15</div><div class="stat-sub">24 mar – 03 jul</div></div>
+    <div class="stat-card"><div class="stat-label">Materiales</div><div class="stat-val">${materials.length}</div><div class="stat-sub">recursos subidos</div></div>
+  `;
+
+  const ap = document.getElementById('area-prog-list');
+  ap.innerHTML = areas.map(area => {
+    const d = area.topics.filter((_,i) => topicState[area.id+'_'+i]).length;
+    const p = Math.round(d/area.topics.length*100);
+    return `
+      <div class="prog-area-row">
+        <div class="prog-area-name" style="display:flex;align-items:center;gap:7px;">
+          <div style="width:9px;height:9px;border-radius:50%;background:${area.color};flex-shrink:0;"></div>
+          ${area.name}
+        </div>
+        <div class="prog-area-bar"><div class="prog-area-fill" style="width:${p}%;background:${area.color};"></div></div>
+        <div class="prog-area-pct">${p}%</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('evals-list').innerHTML = evals.map(e => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <span class="eval-badge">${e.name}</span>
+      <span style="font-size:13px;color:var(--text2);">${e.date}</span>
+    </div>
+  `).join('');
+}
+
+// ===================== INIT =====================
+initState();
+renderCronograma();
+renderTemas();
+renderTasks();
+renderMaterials();
+updateHeaderPct();
+</script>
+</body>
+</html>
